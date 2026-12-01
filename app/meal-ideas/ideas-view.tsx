@@ -45,6 +45,10 @@ const mealLabel = (m: string) => MEALS.find((x) => x.id === m)?.label ?? m;
 const SODIUM_DAY_MG = 2000;
 /** Best matches shown first; "Show more" adds this many at a time. */
 const PAGE = 12;
+const preferredIdeaIds = [
+  'sfct:matazeez', 'sfct:masabeeb', 'sfct:hamees', 'sfct:marasee',
+  'sfct:tawah', 'sfct:duweifah', 'sfct:margaouq', 'sfct:qursan', 'sfct:al-jareesh',
+];
 const n0 = (v: number) => Math.round(v).toLocaleString('en-US');
 const n1 = (v: number) => v.toLocaleString('en-US', { maximumFractionDigits: 1 });
 
@@ -102,7 +106,11 @@ export function IdeasView({ kind, ideas, hidden, allergies, targetKcal, targetsB
       if (a.fits && a.mealKcal != null && b.mealKcal != null) return (a.mealKcal - a.kcal) - (b.mealKcal - b.kcal);
       return a.kcal - b.kcal;
     });
-    return scored;
+    // Keep personalised fit and filter behaviour. On the default view, bring
+    // up to half the first page forward from the ideas that fit.
+    if (term || lowSodium || period !== 'any' || !targetKcal) return scored;
+    const preferred = preferredIdeaIds.flatMap((id) => scored.find((it) => it.id === id && it.fits) ?? []).slice(0, PAGE / 2);
+    return [...preferred, ...scored.filter((it) => !preferred.includes(it))];
   }, [ideas, period, q, lowSodium, targetKcal, mealKcal, bySize, shares]);
 
   React.useEffect(() => { setLimit(PAGE); }, [period, q, lowSodium]);
