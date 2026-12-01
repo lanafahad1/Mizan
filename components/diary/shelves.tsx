@@ -265,6 +265,11 @@ function RecentShelf({ onFood, favorites, recent }: ShelfProps) {
   );
 }
 
+const preferredSaudiDishIds = [
+  'sfct:al-jareesh', 'sfct:qursan', 'sfct:margaouq', 'sfct:matazeez',
+  'sfct:masabeeb', 'sfct:henaini-riyadh', 'sfct:kleja', 'sfct:qurs-aqeeli',
+];
+
 function SaudiShelf({ onFood, favorites }: ShelfProps) {
   const { t } = useT();
   const [q, setQ] = React.useState('');
@@ -272,7 +277,12 @@ function SaudiShelf({ onFood, favorites }: ShelfProps) {
   const term = useDebounced(q.trim());
   const all = useApi<Food[]>(apiPath('/api/foods', { kinds: 'saudi-dish', limit: 150 }));
   const found = useApi<Food[]>(term.length >= 2 ? apiPath('/api/foods', { kinds: 'saudi-dish', q: term, limit: 100 }) : null);
-  const regions = React.useMemo(() => [...new Set((all.data ?? []).map((f) => f.region).filter((r): r is string => Boolean(r)))], [all.data]);
+  const regions = React.useMemo(() => {
+    const list = [...new Set((all.data ?? []).map((f) => f.region).filter((r): r is string => Boolean(r)))];
+    const qassim = list.indexOf('Al-Qassim');
+    if (qassim > 2) list.splice(2, 0, ...list.splice(qassim, 1));
+    return list;
+  }, [all.data]);
   const searching = term.length >= 2;
   const list = searching ? found.data : all.data?.filter((f) => region === 'all' || f.region === region);
   const grouped = !searching && region === 'all' && regions.length > 1;
@@ -294,7 +304,9 @@ function SaudiShelf({ onFood, favorites }: ShelfProps) {
         {grouped && list ? (
           <div className="flex flex-col gap-4">
             {regions.map((r) => {
-              const foods = list.filter((f) => f.region === r);
+              const regionalFoods = list.filter((f) => f.region === r);
+              const first = preferredSaudiDishIds.flatMap((id) => regionalFoods.find((f) => f.id === id) ?? []);
+              const foods = [...first, ...regionalFoods.filter((f) => !first.includes(f))];
               if (!foods.length) return null;
               return (
                 <section key={r} aria-labelledby={`sh-r-${r}`} className="flex flex-col gap-2">
