@@ -704,7 +704,7 @@ const MESSAGES: Dict = {
   "Only staff acknowledge kitchen alerts.": "يؤكد الموظفون فقط استلام تنبيهات المطبخ.",
   "That kitchen alert does not exist.": "تنبيه المطبخ غير موجود.",
   "Your care team has asked that you have nothing to eat or drink for now. No meals will be brought.": "طلب فريقك الطبي ألا تأكل أو تشرب شيئًا الآن. لن تصلك وجبات.",
-  "Options for this meal aren’t ready yet. Your nutrition team will add them here.": "خيارات هذه الوجبة ليست جاهزة بعد. سيضيفها فريق التغذية هنا.",
+  "Options for this meal aren’t ready yet. Your nutrition team will add them here.": "تظهر خيارات الوجبة هنا بعد ما يضيفها فريق التغذية.",
   "Your nutrition team is preparing new options for you.": "فريق التغذية يجهّز لك خيارات جديدة.",
   "Choose your breakfast.": "اختر فطورك.",
   "Choose your lunch.": "اختر غداءك.",
