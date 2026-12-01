@@ -34,6 +34,6 @@ export default async function PatientPage({ params, searchParams }: Props) {
   ]);
   return (
     <PatientView id={String(record.patient.id)} initialRecord={record} initialDay={day} reference={reference} permissions={viewer?.permissions ?? []} initialTab={tab} initialHealth={health} healthRef={healthRef}
-      initialProgress={progress} careRef={careRef} initialTeam={team} today={progress.today} />
+      initialProgress={progress} careRef={careRef} initialTeam={team} canReviewHomeRecipes={actor.role === 'admin' || team.team.some((provider: { id: string }) => provider.id === actor.id)} today={progress.today} />
   );
 }

@@ -431,6 +431,30 @@ CREATE TABLE IF NOT EXISTS CareTeam (
   PRIMARY KEY (patient_id, user_id)
 );
 CREATE INDEX IF NOT EXISTS idx_careteam_user ON CareTeam(user_id);
+CREATE TABLE IF NOT EXISTS HomeRecipes (
+  id UUID PRIMARY KEY,
+  patient_id INTEGER NOT NULL REFERENCES Patients(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  ingredients TEXT NOT NULL,
+  instructions TEXT NOT NULL,
+  reviewed_card JSONB,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE HomeRecipes ADD COLUMN IF NOT EXISTS photo BYTEA;
+ALTER TABLE HomeRecipes ADD COLUMN IF NOT EXISTS photo_type TEXT;
+CREATE INDEX IF NOT EXISTS idx_home_recipes_patient ON HomeRecipes(patient_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS MedicationReminders (
+  user_id TEXT PRIMARY KEY,
+  patient_id INTEGER NOT NULL REFERENCES Patients(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  time TEXT NOT NULL,
+  days INTEGER[] NOT NULL
+);
+CREATE TABLE IF NOT EXISTS MedicationCheckoffs (
+  user_id TEXT NOT NULL REFERENCES MedicationReminders(user_id) ON DELETE CASCADE,
+  day DATE NOT NULL,
+  PRIMARY KEY (user_id, day)
+);
 -- One conversation per patient with their care team (text only).
 CREATE TABLE IF NOT EXISTS Messages (
   id INTEGER PRIMARY KEY,

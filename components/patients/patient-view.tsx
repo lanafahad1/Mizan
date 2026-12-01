@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { DietNames } from '@/components/cb/diet';
 import { AllergyChips, AppetiteChip } from '@/components/cb/status';
 import { Pid } from '@/components/cb/misc';
+import { buttonVariants } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Notice } from '@/components/ui/notice';
 import { Tabs, TabsList, TabsTab, TabsPanel } from '@/components/ui/tabs';
@@ -39,7 +40,7 @@ const TAB_META: Record<Tab, [string, React.ComponentType<{ 'aria-hidden'?: boole
 
 type ViewProps = {
   id: string; initialRecord: any; initialDay: any; reference: any; permissions: string[]; initialTab: Tab; initialHealth: any; healthRef: HealthRef;
-  initialProgress: Progress; careRef: CareRef; initialTeam: any; today: string;
+  initialProgress: Progress; careRef: CareRef; canReviewHomeRecipes: boolean; initialTeam: any; today: string;
 };
 
 /** Patient Nutrition Profile. A page-scoped SWR cache means the server's data is always the starting point. */
@@ -47,7 +48,7 @@ export function PatientView(props: ViewProps) {
   return <FreshCache><PatientProfile {...props} /></FreshCache>;
 }
 
-function PatientProfile({ id, initialRecord, initialDay, reference, permissions, initialTab, initialHealth, healthRef, initialProgress, careRef, initialTeam, today }: ViewProps) {
+function PatientProfile({ id, initialRecord, initialDay, reference, permissions, initialTab, initialHealth, healthRef, initialProgress, careRef, initialTeam, canReviewHomeRecipes, today }: ViewProps) {
   const { t: tr } = useT();
   const [tab, setTab] = React.useState<Tab>(initialTab);
   const [date, setDateState] = React.useState<string>(initialDay.date);
@@ -149,7 +150,10 @@ function PatientProfile({ id, initialRecord, initialDay, reference, permissions,
             <TabsPanel value="health"><HealthSpace who={id} initial={initialHealth} reference={healthRef} canReview={permissions.includes('assessment:review')} assessmentHref="" /></TabsPanel>
             <TabsPanel value="profile"><ProfileTab /></TabsPanel>
             <TabsPanel value="intake"><IntakeTab /></TabsPanel>
-            <TabsPanel value="requests"><RequestsTab /></TabsPanel>
+            <TabsPanel value="requests">
+              {canReviewHomeRecipes ? <Link href={`/patients/${id}/home-recipes`} prefetch={false} className={buttonVariants({ variant: 'outline', className: 'mb-3' })}>{tr('Home recipe reviews')}</Link> : null}
+              <RequestsTab />
+            </TabsPanel>
             <TabsPanel value="changes"><ChangesTab /></TabsPanel>
           </div>
         </Tabs>

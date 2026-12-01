@@ -22,6 +22,7 @@ type Repo = any;
 export type Ctx = { service: Service; repo: Repo };
 export type Runtime = {
   auth: Auth;
+  query: Pool['query'];
   /** A read-only snapshot of all data for one request (pages and GET API calls). */
   readContext: () => Promise<Ctx>;
   /** A read-only snapshot of the menu catalogue only (public pages). */
@@ -128,7 +129,7 @@ async function init(): Promise<Runtime> {
     return auth;
   });
 
-  return { auth, readContext, catalogContext, write, resetDemo, getUser, countActiveAdmins, patientDemoId };
+  return { auth, query: pool.query.bind(pool), readContext, catalogContext, write, resetDemo, getUser, countActiveAdmins, patientDemoId };
 }
 
 type AccountSeed = { username: string; email: string; name: string };

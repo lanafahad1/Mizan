@@ -30,8 +30,8 @@ type View = 'day' | 'week';
 
 const iconBtn = 'grid size-11 shrink-0 place-items-center rounded-full border border-border bg-card text-heading hover:bg-mint disabled:pointer-events-none disabled:opacity-40';
 
-export function MyMealsView({ pid, name, demoId, initial, initialWeek, initialView, initialPeriod, reference, wins }: {
-  pid: string; name: string; demoId: string; initial: MyMeals; initialWeek: string | null; initialView: View; initialPeriod: string | null; reference: any; wins?: Wins;
+export function MyMealsView({ pid, name, demoId, initial, initialWeek, initialView, initialPeriod, reference, wins, homePlan }: {
+  pid: string; name: string; demoId: string; initial: MyMeals; initialWeek: string | null; initialView: View; initialPeriod: string | null; reference: any; wins?: Wins; homePlan: React.ReactNode;
 }) {
   const router = useRouter();
   const { t, lang } = useT();
@@ -120,6 +120,8 @@ export function MyMealsView({ pid, name, demoId, initial, initialWeek, initialVi
         {error ? <Notice tone="danger" title={t('We couldn’t load your meals.')}>{t(error.message)} {t('Check your connection and try again.')}</Notice> : null}
         <NextCard d={d} onOpen={(nd, np) => go({ toDate: nd, period: np })} onFeedback={openFeedback} onAsk={ask} />
         <TodoList d={d} onOpen={(nd, np) => go({ toDate: nd, period: np })} onFeedback={openFeedback} />
+
+        {homePlan}
 
         {/* Compact day / week selector */}
         <div role="group" aria-label={t('Choose which day to see')} className="flex flex-col gap-3 rounded-[20px] border border-border bg-card p-3 sm:flex-row sm:items-center sm:justify-between">
